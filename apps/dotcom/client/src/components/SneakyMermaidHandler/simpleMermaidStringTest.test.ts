@@ -15,22 +15,22 @@ describe('simpleMermaidStringTest', () => {
 			['gitGraph', 'gitGraph\n  commit'],
 			['mindmap', 'mindmap\n  root((Central))'],
 			['timeline', 'timeline\n  title History'],
-			['sankey', 'sankey-beta'],
-			['xychart', 'xychart-beta'],
-			['block', 'block-beta'],
-			['quadrantChart', 'quadrantChart'],
+			['sankey', 'sankey-beta\n  A,B,1'],
+			['xychart', 'xychart-beta\n  x-axis [a, b]'],
+			['block', 'block-beta\n  columns 1'],
+			['quadrantChart', 'quadrantChart\n  title Reach and engagement'],
 			['requirement', 'requirement test_req'],
 			['C4Context', 'C4Context\n  Person(user, "User")'],
-			['C4Container', 'C4Container'],
-			['C4Component', 'C4Component'],
-			['C4Dynamic', 'C4Dynamic'],
-			['C4Deployment', 'C4Deployment'],
-			['packet', 'packet-beta'],
-			['kanban', 'kanban'],
-			['architecture', 'architecture-beta'],
-			['treemap', 'treemap-beta'],
-			['radar', 'radar-beta'],
-			['info', 'info'],
+			['C4Container', 'C4Container\n  Container(web, "Web App")'],
+			['C4Component', 'C4Component\n  Component(api, "API")'],
+			['C4Dynamic', 'C4Dynamic\n  Rel(user, api, "Uses")'],
+			['C4Deployment', 'C4Deployment\n  Deployment_Node(node, "Node")'],
+			['packet', 'packet-beta\n  0-7: "type"'],
+			['kanban', 'kanban\n  todo[Todo]'],
+			['architecture', 'architecture-beta\n  group api(cloud)[API]'],
+			['treemap', 'treemap-beta\n  Root'],
+			['radar', 'radar-beta\n  axis A'],
+			['info', 'info\n  showInfo'],
 		] as const
 
 		for (const [keyword, input] of keywords) {
@@ -91,6 +91,11 @@ describe('simpleMermaidStringTest', () => {
 			expect(simpleMermaidStringTest(text)).toBe(true)
 		})
 
+		it('detects a bare keyword inside an explicit mermaid fence', () => {
+			const text = '```mermaid\ninfo\n```'
+			expect(simpleMermaidStringTest(text)).toBe(true)
+		})
+
 		it('strips fence and preserves inner boilerplate', () => {
 			const text = '```mermaid\n%%{init: {"theme":"dark"}}%%\nflowchart LR\n  A --> B\n```'
 			expect(simpleMermaidStringTest(text)).toBe(true)
@@ -119,6 +124,21 @@ describe('simpleMermaidStringTest', () => {
 		it('rejects text that merely mentions a keyword', () => {
 			expect(simpleMermaidStringTest('Let me think about flowcharts')).toBe(false)
 			expect(simpleMermaidStringTest('My flowchart TD\n  A --> B')).toBe(false)
+		})
+
+		it('rejects bare words that are also mermaid keywords', () => {
+			expect(simpleMermaidStringTest('timeline')).toBe(false)
+			expect(simpleMermaidStringTest('graph')).toBe(false)
+			expect(simpleMermaidStringTest('pie')).toBe(false)
+			expect(simpleMermaidStringTest('journey')).toBe(false)
+			expect(simpleMermaidStringTest('block')).toBe(false)
+			expect(simpleMermaidStringTest('info')).toBe(false)
+		})
+
+		it('rejects hyphenated words that start with a mermaid keyword', () => {
+			expect(simpleMermaidStringTest('kanban-board')).toBe(false)
+			expect(simpleMermaidStringTest('gantt-chart')).toBe(false)
+			expect(simpleMermaidStringTest('timeline-view')).toBe(false)
 		})
 
 		it('rejects empty string', () => {

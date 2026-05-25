@@ -13,7 +13,7 @@
  */
 const FRONTMATTER_REGEX = /^-{3}\s*[\n\r]([\s\S]*?)[\n\r]-{3}\s*[\n\r]+/
 const DIAGRAM_KEYWORD_REGEX =
-	/^\s*(flowchart|graph|sequenceDiagram|classDiagram|stateDiagram|erDiagram|journey|gantt|pie|gitGraph|mindmap|timeline|sankey|xychart|block|quadrantChart|requirement|C4Context|C4Container|C4Component|C4Dynamic|C4Deployment|packet|kanban|architecture|treemap|radar|info)/
+	/^\s*(flowchart|graph|sequenceDiagram|classDiagram|stateDiagram|erDiagram|journey|gantt|pie|gitGraph|mindmap|timeline|sankey|xychart|block|quadrantChart|requirement|C4Context|C4Container|C4Component|C4Dynamic|C4Deployment|packet|kanban|architecture|treemap|radar|info)(?:-(?:v2|beta))?(?=$|\s)/
 
 /**
  * Leading ```mermaid (or longer run) fence, closed by the first line that ends
@@ -42,5 +42,14 @@ export function stripMarkdownMermaidFence(text: string): string {
 }
 
 export function simpleMermaidStringTest(text: string): boolean {
-	return DIAGRAM_KEYWORD_REGEX.test(stripMermaidBoilerplate(stripMarkdownMermaidFence(text)))
+	const textWithoutFence = stripMarkdownMermaidFence(text)
+	const cleanedText = stripMermaidBoilerplate(textWithoutFence)
+	const keywordMatch = cleanedText.match(DIAGRAM_KEYWORD_REGEX)
+
+	if (!keywordMatch) return false
+
+	// An explicit ```mermaid fence is already strong evidence that this is a diagram.
+	if (textWithoutFence !== text) return true
+
+	return cleanedText.slice(keywordMatch[0].length).trim().length > 0
 }
